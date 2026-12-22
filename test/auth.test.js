@@ -68,3 +68,18 @@ test('a config read without the token does not drop a fresh session', async () =
   auth.setConfig({ client_id: 'other-app' });
   assert.equal(auth.isLinked, false, 'another application: the tokens are worthless');
 });
+
+test('every sign-in request has a deadline', async () => {
+  const signals = [];
+  const answer = fakeFetch(xboxLiveRoutes());
+  const auth = createXboxAuth({
+    fetch: (url, options) => {
+      signals.push(options.signal);
+      return answer(url, options);
+    },
+  });
+  auth.setConfig(linked);
+  await auth.authorizationHeader();
+  assert.equal(signals.length, 3);
+  assert.ok(signals.every((signal) => signal instanceof AbortSignal));
+});
