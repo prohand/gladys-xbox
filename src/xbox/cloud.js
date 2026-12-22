@@ -11,6 +11,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { createLogger } from '@gladysassistant/integration-sdk';
+import { REQUEST_TIMEOUT_MS } from './auth.js';
 import { normalizeLiveId } from './smartglass.js';
 
 const logger = createLogger({ name: 'xbox-cloud' });
@@ -88,6 +89,7 @@ export function createXboxCloud({ auth, fetch: fetchImpl = globalThis.fetch }) {
           ...headers,
         },
         body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
       if (response.status === 401 && attempt === 0) {
         // The XSTS token was revoked early: sign in again once.

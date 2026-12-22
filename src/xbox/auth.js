@@ -34,6 +34,9 @@ export const REFRESH_TOKEN_KEY = 'oauth_refresh_token';
 // dies on the way.
 const EXPIRY_MARGIN_MS = 5 * 60 * 1000;
 
+// `fetch` alone waits up to 5 minutes for a silent server.
+export const REQUEST_TIMEOUT_MS = 15_000;
+
 /** The account is not linked, or the link is dead: the user must reconnect. */
 export class XboxAuthError extends Error {
   constructor(message) {
@@ -87,6 +90,7 @@ export function createXboxAuth({ fetch: fetchImpl = globalThis.fetch, now = Date
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const tokens = await readJson(response, 'Microsoft token request');
     microsoft = {
@@ -109,6 +113,7 @@ export function createXboxAuth({ fetch: fetchImpl = globalThis.fetch, now = Date
         'x-xbl-contract-version': '1',
       },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     return readJson(response, what);
   }

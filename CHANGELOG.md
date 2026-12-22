@@ -10,6 +10,11 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A Xbox Live server that never answers no longer blocks the reads for up to five
+  minutes: every request now gives up after 15 seconds.
+
 ## [1.2.3] - 2026-11-16
 
 - Maintenance release, no functional change.
